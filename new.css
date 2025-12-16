@@ -1,0 +1,11 @@
+.logo {
+    margin-top: auto;
+    max-width: 100%;
+    max-height: 1
+    display: block;
+
+    width: 100px;
+    height: 100px;
+    background-color: #f0f0f0;
+    border-radius: 50%;
+}

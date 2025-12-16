@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Login & Registration - Book Store</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" />
+    <style>
+        /* Basic Reset */
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #27ae60, #2ecc71);
+            margin: 0;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #222;
+        }
+        .container {
+            background: #fff;
+            border-radius: 12px;
+            width: 420px;
+            max-width: 90vw;
+            padding: 30px 40px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            position: relative;
+        }
+        h2 {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #27ae60;
+        }
+        .tabs {
+            display: flex;
+            margin-bottom: 30px;
+            border-bottom: 2px solid #ddd;
+        }
+        .tab {
+            flex: 1;
+            text-align: center;
+            cursor: pointer;
+            padding: 10px 0;
+            font-weight: 700;
+            color: #666;
+            border-bottom: 3px solid transparent;
+            user-select: none;
+            transition: all 0.3s ease;
+        }
+        .tab[aria-selected="true"] {
+            color: #27ae60;
+            border-bottom-color: #27ae60;
+        }
+        form {
+            display: none;
+            flex-direction: column;
+            gap: 15px;
+        }
+        form.active {
+            display: flex;
+        }
+        label {
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+        input[type="text"],
+        input[type="email"],
+        input[type="password"] {
+            padding: 12px 15px;
+            font-size: 1rem;
+            border: 1.8px solid #ccc;
+            border-radius: 6px;
+            transition: border-color 0.3s ease;
+            width: 100%;
+        }
+        input[type="text"]:focus,
+        input[type="email"]:focus,
+        input[type="password"]:focus {
+            border-color: #27ae60;
+            outline: none;
+        }
+        .input-group {
+            position: relative;
+        }
+        .input-group .toggle-password {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            cursor: pointer;
+            color: #888;
+            font-size: 1.1rem;
+            user-select:none;
+        }
+        .btn {
+            background-color: #27ae60;
+            color: white;
+            padding: 14px 0;
+            border: none;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 1.1rem;
+            cursor: pointer;
+            user-select:none;
+            transition: background-color 0.3s ease;
+        }
+        .btn:disabled {
+            background-color: #7ed6a1;
+            cursor: not-allowed;
+        }
+        .btn:hover:not(:disabled) {
+            background-color: #219150;
+        }
+        .form-footer {
+            font-size: 0.9rem;
+            text-align: center;
+            color: #555;
+        }
+        .form-footer a {
+            color: #27ae60;
+            text-decoration: none;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .form-footer a:hover,
+        .form-footer a:focus {
+            text-decoration: underline;
+            outline: none;
+        }
+        .error-message, .success-message {
+            font-size: 0.9rem;
+            color: #d63031;
+            background-color: #ffe6e6;
+            padding: 8px 12px;
+            border-radius: 6px;
+            display: none;
+        }
+        .success-message {
+            color: #27ae60;
+            background-color: #e0f6e9;
+        }
+        .message-visible {
+            display: block;
+        }
+        /* Accessibility Focus */
+        .tab:focus {
+            outline: 3px solid #27ae60;
+            outline-offset: 2px;
+        }
+        input:focus {
+            outline-offset: 2px;
+        }
+        /* Checkbox style */
+        .checkbox-container {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.95rem;
+            user-select:none;
+        }
+        .checkbox-container input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container" role="main" aria-label="Login and Registration Form">
+    <div class="tabs" role="tablist">
+        <div role="tab" tabindex="0" aria-selected="true" aria-controls="login-panel" id="login-tab" class="tab">Login</div>
+        <div role="tab" tabindex="-1" aria-selected="false" aria-controls="register-panel" id="register-tab" class="tab">Register</div>
+    </div>
+
+    <!-- Login Form -->
+    <form id="login-form" class="active" role="tabpanel" aria-labelledby="login-tab" aria-hidden="false" novalidate>
+        <div class="error-message" id="login-error" aria-live="assertive"></div>
+        <div class="success-message" id="login-success" aria-live="polite"></div>
+
+        <label for="login-email">Email Address</label>
+        <input type="email" id="login-email" name="loginEmail" required autocomplete="email" aria-required="true" aria-describedby="login-email-error" />
+        <div class="error-message" id="login-email-error"></div>
+
+        <label for="login-password">Password</label>
+        <div class="input-group">
+            <input type="password" id="login-password" name="loginPassword" required autocomplete="current-password" aria-required="true" aria-describedby="login-password-error" />
+            <span class="toggle-password" role="button" aria-label="Toggle password visibility" tabindex="0" data-target="login-password" aria-pressed="false"><i class="fas fa-eye"></i></span>
+        </div>
+        <div class="error-message" id="login-password-error"></div>
+
+        <div class="checkbox-container">
+            <input type="checkbox" id="remember-me" name="rememberMe" />
+            <label for="remember-me">Remember me</label>
+        </div>
+
+        <button type="submit" class="btn" id="login-submit" disabled>Sign In</button>
+
+        <p class="form-footer">Forgot password? <a href="#" id="forgot-password-link">Click here</a></p>
+    </form>
+
+    <!-- Register Form -->
+    <form id="register-form" role="tabpanel" aria-labelledby="register-tab" aria-hidden="true" novalidate>
+        <div class="error-message" id="register-error" aria-live="assertive"></div>
+        <div class="success-message" id="register-success" aria-live="polite"></div>
+
+        <label for="register-username">Username</label>
+        <input type="text" id="register-username" name="registerUsername" required minlength="3" maxlength="30" pattern="^[a-zA-Z0-9_]+$" aria-required="true" aria-describedby="register-username-error" autocomplete="username" />
+        <div class="error-message" id="register-username-error">Username must be 3-30 characters long and contain only letters, numbers, and underscores.</div>
+
+        <label for="register-email">Email Address</label>
+        <input type="email" id="register-email" name="registerEmail" required aria-required="true" aria-describedby="register-email-error" autocomplete="email" />
+        <div class="error-message" id="register-email-error"></div>
+
+        <label for="register-password">Password</label>
+        <div class="input-group">
+            <input type="password" id="register-password" name="registerPassword" required minlength="8" aria-required="true" aria-describedby="register-password-error" autocomplete="new-password" />
+            <span class="toggle-password" role="button" aria-label="Toggle password visibility" tabindex="0" data-target="register-password" aria-pressed="false"><i class="fas fa-eye"></i></span>
+        </div>
+        <div class="error-message" id="register-password-error">
+            Password must be at least 8 characters and include uppercase, lowercase, number and special character.
+        </div>
+
+        <label for="register-password-confirm">Confirm Password</label>
+        <div class="input-group">
+            <input type="password" id="register-password-confirm" name="registerPasswordConfirm" required aria-required="true" aria-describedby="register-password-confirm-error" autocomplete="new-password" />
+            <span class="toggle-password" role="button" aria-label="Toggle password visibility" tabindex="0" data-target="register-password-confirm" aria-pressed="false"><i class="fas fa-eye"></i></span>
+        </div>
+        <div class="error-message" id="register-password-confirm-error">Passwords do not match.</div>
+
+        <div class="checkbox-container">
+            <input type="checkbox" id="register-terms" name="registerTerms" required aria-required="true" aria-describedby="register-terms-error" />
+            <label for="register-terms">I agree to the <a href="#" target="_blank" rel="noopener">Terms and Conditions</a></label>
+        </div>
+        <div class="error-message" id="register-terms-error">You must accept the terms and conditions.</div>
+
+        <button type="submit" class="btn" id="register-submit" disabled>Register</button>
+    </form>
+</div>
+
+<script>
+    'use strict';
+
+    // Tabs setup
+    const tabs = document.querySelectorAll('.tab');
+    const loginForm = document.getElementById('login-form');
+    const registerForm = document.getElementById('register-form');
+
+    tabs.forEach(tab => {
+        tab.addEventListener('click', () => {
+            switchTab(tab.id);
+        });
+        tab.addEventListener('keydown', e => {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                switchTab(tab.id);
+            }
+        });
+    });
+
+    function switchTab(tabId) {
+        if (tabId === 'login-tab') {
+            tabs[0].setAttribute('aria-selected', 'true');
+            tabs[0].setAttribute('tabindex', '0');
+            tabs[1].setAttribute('aria-selected', 'false');
+            tabs[1].setAttribute('tabindex', '-1');
+            loginForm.classList.add('active');
+            loginForm.setAttribute('aria-hidden', 'false');
+            registerForm.classList.remove('active');
+            registerForm.setAttribute('aria-hidden', 'true');
+            tabs[0].focus();
+        } else {
+            tabs[1].setAttribute('aria-selected', 'true');
+            tabs[1].setAttribute('tabindex', '0');
+            tabs[0].setAttribute('aria-selected', 'false');
+            tabs[0].setAttribute('tabindex', '-1');
+            registerForm.classList.add('active');
+            registerForm.setAttribute('aria-hidden', 'false');
+            loginForm.classList.remove('active');
+            loginForm.setAttribute('aria-hidden', 'true');
+            tabs[1].focus();
+        }
+        clearMessages();
+    }
+
+    // Toggle password visibility
+    const togglePasswordButtons = document.querySelectorAll('.toggle-password');
+    togglePasswordButtons.forEach(btn => {
+        btn.addEventListener('click', () => togglePwdVisibility(btn));
+        btn.addEventListener('keydown', e => {
+            if(e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                togglePwdVisibility(btn);
+            }
+        });
+    });
+
+    function togglePwdVisibility(button) {
+        const targetId = button.getAttribute('data-target');
+        const input = document.getElementById(targetId);
+        const isVisible = button.getAttribute('aria-pressed') === 'true';
+        if (input.type === 'password') {
+            input.type = 'text';
+            button.setAttribute('aria-pressed', 'true');
+            button.innerHTML = '<i class="fas fa-eye-slash"></i>';
+        } else {
+            input.type = 'password';
+            button.setAttribute('aria-pressed', 'false');
+            button.innerHTML = '<i class="fas fa-eye"></i>';
+        }
+        input.focus();
+    }
+
+    function clearMessages() {
+        // Clear error and success messages for both forms
+        const allErrors = document.querySelectorAll('.error-message');
+        allErrors.forEach(el => el.classList.remove('message-visible'));
+
+        const allSuccesses = document.querySelectorAll('.success-message');
+        allSuccesses.forEach(el => el.classList.remove('message-visible'));
+
+        // Reset submit buttons disabled states properly after clearing
+        validateLoginForm();
+        validateRegisterForm();
+    }
+
+    // LOGIN FORM VALIDATION & HANDLING
+    const loginEmail = document.getElementById('login-email');
+    const loginPassword = document.getElementById('login-password');
+    const loginSubmit = document.getElementById('login-submit');
+
+    loginEmail.addEventListener('input', () => {
+        validateLoginEmail();
+        validateLoginForm();
+    });
+    loginPassword.addEventListener('input', () => {
+        validateLoginPassword();
+        validateLoginForm();
+    });
+
+    function validateLoginEmail() {
+        const val = loginEmail.value.trim();
+        const errorEl = document.getElementById('login-email-error');
+        if (!val) {
+            errorEl.textContent = 'Email is required.';
+            errorEl.classList.add('message-visible');
+            return false;
+        }
+        if (!validateEmail(val)) {
+            errorEl.textContent = 'Please enter a valid email address.';
+            errorEl.classList.add('message-visible');
+            return false;
+        }
+        errorEl.textContent = '';
+        errorEl.classList.remove('message-visible');
+        return true;
+    }
+    function validateLoginPassword() {
+        const val = loginPassword.value;
+        const errorEl = document.getElementById('login-password-error');
+        if (!val) {
+            errorEl.textContent = 'Password is required.';
+            errorEl.classList.add('message-visible');
+            return false;
+        }
+        errorEl.textContent = '';
+        errorEl.classList.remove('message-visible');
+        return true;
+    }
+    function validateLoginForm() {
+        const valid = validateLoginEmail() && validateLoginPassword();
+        loginSubmit.disabled = !valid;
+        return valid;
+    }
+
+    loginForm.addEventListener('submit', e => {
+        e.preventDefault();
+        clearMessages();
+        if (!validateLoginForm()) return;
+        // Simulated backend login
+        // Here, just check for an example stored user in localStorage or reject
+        const loginErr = document.getElementById('login-error');
+        const loginSuccess = document.getElementById('login-success');
+
+        // Fetch users from localStorage
+        let users = JSON.parse(localStorage.getItem('users')) || [];
+
+        const email = loginEmail.value.trim().toLowerCase();
+        const password = loginPassword.value;
+
+        const user = users.find(u => u.email === email);
+        if (!user) {
+            loginErr.textContent = 'No account registered with this email.';
+            loginErr.classList.add('message-visible');
+            return;
+        }
+        if (user.password !== password) {
+            loginErr.textContent = 'Incorrect password.';
+            loginErr.classList.add('message-visible');
+            return;
+        }
+        // Remember me checked: persist session in localStorage state
+        if(document.getElementById('remember-me').checked){
+            localStorage.setItem('sessionUser', JSON.stringify(user));
+        } else {
+            sessionStorage.setItem('sessionUser', JSON.stringify(user));
+        }
+        loginSuccess.textContent = `Welcome back, ${user.username}! Redirecting...`;
+        loginSuccess.classList.add('message-visible');
+
+        // Redirect example after delay (to homepage or dashboard)
+        setTimeout(() => {
+            window.location.href = "index.html";
+        }, 2000);
+    });
+
+    // REGISTRATION FORM VALIDATION & HANDLING
+    const registerUsername = document.getElementById('register-username');
+    const registerEmail = document.getElementById('register-email');
+    const registerPassword = document.getElementById('register-password');
+    const registerPasswordConfirm = document.getElementById('register-password-confirm');
+    const registerTerms = document.getElementById('register-terms');
+    const registerSubmit = document.getElementById('register-submit');
+
+    registerUsername.addEventListener('input', () => {
+        validateRegisterUsername();
+        validateRegisterForm();
+    });
+    registerEmail.addEventListener('input', () => {
+        validateRegisterEmail();
+        validateRegisterForm();
+    });
+    registerPassword.addEventListener('input', () => {
+        validateRegisterPassword();
+        validateRegisterPasswordConfirm();
+        validateRegisterForm();
+    });
+    registerPasswordConfirm.addEventListener('input', () => {
+        validateRegisterPasswordConfirm();
+        validateRegisterForm();
+    });
+    registerTerms.addEventListener('change', () => {
+        validateRegisterTerms();
+        validateRegisterForm();
+    });
+
+    function validateRegisterUsername() {
+        const val = registerUsername.value.trim();
+        const errorEl = document.getElementById('register-username-error');
+        const pattern = /^[a-zA-Z0-9_]{3,30}$/;
+        if (!val) {
+            errorEl.textContent = 'Username is required.';
+            errorEl.classList.add('message-visible');
+            return false;
+        }
+        if (!pattern.test(val)) {
+            errorEl.textContent = 'Username must be 3-30 characters (letters, numbers, underscores).';
+            errorEl.classList.add('message-visible');
+            return false;
+        }
+        errorEl.textContent = '';
+        errorEl.classList.remove('message-visible');
+        return true;
+    }
+    function validateRegisterEmail() {
+        const val = registerEmail.value.trim();
+        const errorEl = document.getElementById('register-email-error');
+        if (!val) {
+            errorEl.textContent = 'Email is required.';
+            errorEl.classList.add('message-visible');
+            return false;
+        }
+        if (!validateEmail(val)) {
+            errorEl.textContent = 'Please enter a valid email address.';
+            errorEl.classList.add('message-visible');
+            return false;
+        }
+        errorEl.textContent = '';
+        errorEl.classList.remove('message-visible');
+        return true;
+    }
+    function validateRegisterPassword() {
+        const val = registerPassword.value;
+        const errorEl = document.getElementById('register-password-error');
+        // Password validation rules:
+        // At least 8 chars, mix uppercase, lowercase, digit, and special char
+        const pattern = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*()_\-+=\[\]{};:'",.<>?/\\|`~])[A-Za-z\d!@#$%^&*()_\-+=\[\]{};:'",.<>?/\\|`~]{8,}$/;
+        if (!val) {
+            errorEl.textContent = 'Password is required.';
+            errorEl.classList.add('message-visible');
+            return false;
+        }
+        if (!pattern.test(val)) {
+            errorEl.textContent = 'Password must include uppercase, lowercase, number and special character, and be at least 8 characters.';
+            errorEl.classList.add('message-visible');
+            return false;
+        }
+        errorEl.textContent = '';
+        errorEl.classList.remove('message-visible');
+        return true;
+    }
+    function validateRegisterPasswordConfirm() {
+        const val = registerPasswordConfirm.value;
+        const errorEl = document.getElementById('register-password-confirm-error');
+        if (!val) {
+            errorEl.textContent = 'Please confirm your password.';
+            errorEl.classList.add('message-visible');
+            return false;
+        }
+        if (val !== registerPassword.value) {
+            errorEl.textContent = 'Passwords do not match.';
+            errorEl.classList.add('message-visible');
+            return false;
+        }
+        errorEl.textContent = '';
+        errorEl.classList.remove('message-visible');
+        return true;
+    }
+    function validateRegisterTerms() {
+        const errorEl = document.getElementById('register-terms-error');
+        if (!registerTerms.checked) {
+            errorEl.textContent = 'You must accept the terms and conditions.';
+            errorEl.classList.add('message-visible');
+            return false;
+        }
+        errorEl.textContent = '';
+        errorEl.classList.remove('message-visible');
+        return true;
+    }
+    function validateRegisterForm() {
+        const valid =
+            validateRegisterUsername() &&
+            validateRegisterEmail() &&
+            validateRegisterPassword() &&
+            validateRegisterPasswordConfirm() &&
+            validateRegisterTerms();
+        registerSubmit.disabled = !valid;
+        return valid;
+    }
+
+    registerForm.addEventListener('submit', e => {
+        e.preventDefault();
+        clearMessages();
+        if (!validateRegisterForm()) return;
+
+        const registerErr = document.getElementById('register-error');
+        const registerSuccess = document.getElementById('register-success');
+
+        let users = JSON.parse(localStorage.getItem('users')) || [];
+
+        const usernameVal = registerUsername.value.trim();
+        const emailVal = registerEmail.value.trim().toLowerCase();
+        const passwordVal = registerPassword.value;
+
+        // Check if email or username already exist
+        if (users.some(u => u.email === emailVal)) {
+            registerErr.textContent = 'An account with this email already exists.';
+            registerErr.classList.add('message-visible');
+            return;
+        }
+        if (users.some(u => u.username.toLowerCase() === usernameVal.toLowerCase())) {
+            registerErr.textContent = 'Username is already taken.';
+            registerErr.classList.add('message-visible');
+            return;
+        }
+
+        // Save user (insecure: plain password, for demo only)
+        users.push({
+            username: usernameVal,
+            email: emailVal,
+            password: passwordVal
+        });
+        localStorage.setItem('users', JSON.stringify(users));
+
+        registerSuccess.textContent = 'Registration successful! You can now log in.';
+        registerSuccess.classList.add('message-visible');
+
+        // Reset form after successful signup
+        registerForm.reset();
+        registerSubmit.disabled = true;
+
+        // Switch to login tab after short delay
+        setTimeout(() => {
+            switchTab('login-tab');
+        }, 2500);
+    });
+
+    // Utility email validation
+    function validateEmail(email) {
+        // Simple regex for demonstration; for production use more reliable validation
+        const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        return re.test(email.toLowerCase());
+    }
+
+    // Forgot password link behavior - alert for demo
+    document.getElementById('forgot-password-link').addEventListener('click', e => {
+        e.preventDefault();
+        alert('Password reset functionality is not implemented in this demo.');
+    });
+
+    // Initial validation states
+    window.onload = () => {
+        validateLoginForm();
+        validateRegisterForm();
+    };
+</script>
+
+</body>
+</html>

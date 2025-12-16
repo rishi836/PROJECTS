@@ -1,0 +1,26 @@
+SMAP
+OrderSuccess_jsp.java
+JSP
+*S JSP
+*F
++ 0 OrderSuccess.jsp
+OrderSuccess.jsp
++ 1 navbar.jsp
+all_files/navbar.jsp
++ 2 footer.jsp
+all_files/footer.jsp
+*L
+5,210:60
+5#1,304:270
+308:679,8
+309:687
+310:688,3
+311,6:691
+316,3:576
+318:715,8
+319,8:723
+326,12:581
+214#0,25:592
+5#2,42:617
+238#0,4:658
+*E

@@ -1,0 +1,349 @@
+<!-- blogs.html -->
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Book Store - Blogs</title>
+
+  <!-- FontAwesome for icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" />
+
+  <style>
+    /* Base Reset and Fonts */
+    *, *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: #f9fafb;
+      color: #222;
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    a {
+      color: #27ae60;
+      text-decoration: none;
+    }
+
+    a:hover,
+    a:focus {
+      text-decoration: underline;
+      outline: none;
+    }
+
+    /* Header & Navigation */
+    header {
+      background-color: white;
+      box-shadow: 0 2px 6px rgb(0 0 0 / 0.1);
+    }
+
+    .nav-container {
+      max-width: 1200px;
+      margin: auto;
+      padding: 0 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 60px;
+      position: relative;
+    }
+
+    .logo {
+      font-weight: 900;
+      font-size: 1.7rem;
+      color: #27ae60;
+      user-select: none;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .logo i {
+      font-size: 1.9rem;
+    }
+
+    nav[role="navigation"] ul {
+      list-style: none;
+      display: flex;
+      gap: 25px;
+      margin: 0;
+      padding: 0;
+    }
+
+    nav[role="navigation"] a {
+      font-weight: 600;
+      padding: 10px 5px;
+      font-size: 1rem;
+      user-select: none;
+      position: relative;
+      transition: color 0.3s ease;
+    }
+
+    nav[role="navigation"] a[aria-current="page"] {
+      color: #219150;
+      font-weight: 700;
+    }
+
+    nav[role="navigation"] a:focus-visible {
+      outline: 3px solid #27ae60;
+      outline-offset: 3px;
+      border-radius: 4px;
+    }
+
+    /* Mobile Menu Toggle Button */
+    #menu-toggle {
+      display: none;
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-size: 1.8rem;
+      color: #27ae60;
+      user-select: none;
+    }
+
+    #menu-toggle:focus {
+      outline: 3px solid #27ae60;
+      outline-offset: 3px;
+      border-radius: 4px;
+    }
+
+    /* Responsive Nav */
+    @media (max-width: 768px) {
+      nav[role="navigation"] ul {
+        position: absolute;
+        top: 60px;
+        right: 0;
+        background: white;
+        flex-direction: column;
+        width: 200px;
+        border-radius: 0 0 10px 10px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+        display: none;
+        z-index: 999;
+      }
+
+      nav[role="navigation"] ul.active {
+        display: flex;
+        animation: slideDown 0.3s ease forwards;
+      }
+
+      @keyframes slideDown {
+        from {
+          transform: translateY(-20px);
+          opacity: 0;
+        }
+
+        to {
+          transform: translateY(0);
+          opacity: 1;
+        }
+      }
+
+      #menu-toggle {
+        display: block;
+      }
+    }
+
+    /* Breadcrumbs */
+    .breadcrumb {
+      max-width: 1200px;
+      margin: 15px auto;
+      padding: 0 20px;
+      font-size: 0.9rem;
+    }
+
+    .breadcrumb ol {
+      list-style: none;
+      display: flex;
+      gap: 8px;
+      padding: 0;
+      margin: 0;
+    }
+
+    .breadcrumb ol li {
+      color: #555;
+    }
+
+    .breadcrumb ol li[aria-current="page"] {
+      font-weight: 700;
+      color: #27ae60;
+    }
+
+    .breadcrumb ol li + li::before {
+      content: "/";
+      margin-right: 8px;
+      color: #aaa;
+    }
+
+    /* Main content */
+    main {
+      flex-grow: 1;
+      max-width: 800px;
+      margin: 20px auto 40px;
+      padding: 0 20px;
+    }
+
+    h1 {
+      color: #27ae60;
+      font-weight: 900;
+      font-size: 2rem;
+      margin-bottom: 30px;
+      text-align: center;
+    }
+
+    .blog-list article {
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 4px 14px rgb(39 174 96 / 0.2);
+      padding: 20px;
+      margin-bottom: 30px;
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.3s ease;
+      outline: none;
+    }
+
+    .blog-list article:hover,
+    .blog-list article:focus {
+      transform: translateY(-6px);
+      box-shadow: 0 8px 26px rgb(39 174 96 / 0.4);
+    }
+
+    .blog-list h2 {
+      margin-top: 0;
+      margin-bottom: 10px;
+      color: #219150;
+      font-size: 1.6rem;
+    }
+
+    .blog-list .meta {
+      font-size: 0.9rem;
+      color: #777;
+      margin-bottom: 14px;
+    }
+
+    .blog-list p {
+      font-size: 1rem;
+      color: #333;
+      margin: 0;
+      line-height: 1.6;
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <div class="nav-container">
+      <a href="index.html" class="logo" aria-label="Book Point Home"><i class="fas fa-book-open"></i> Book Point</a>
+      <button id="menu-toggle" aria-expanded="false" aria-controls="primary-menu" aria-label="Toggle menu">
+        <i class="fas fa-bars" aria-hidden="true"></i>
+      </button>
+      <nav role="navigation" id="primary-navigation" aria-label="Primary Navigation">
+        <ul id="primary-menu" class="menu" tabindex="-1">
+          <li><a href="index.html">Home</a></li>
+          <li><a href="shop.html">Shop</a></li>
+          <li><a href="arrivals.html">Arrivals</a></li>
+          <li><a href="reviews.html">Reviews</a></li>
+          <li><a href="blogs.html" aria-current="page">Blogs</a></li>
+          <li><a href="cart.html" aria-label="Shopping Cart">Cart <i class="fas fa-shopping-cart"
+                aria-hidden="true"></i></a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <ol>
+      <li><a href="index.html">Home</a></li>
+      <li aria-current="page">Blogs</li>
+    </ol>
+  </nav>
+
+  <main>
+    <h1>Latest Blogs</h1>
+    <section class="blog-list" aria-label="List of blog posts">
+      <article tabindex="0" role="button" aria-pressed="false" data-id="b1">
+        <h2>The Magic of Reading: How Books Change Our Lives</h2>
+        <div class="meta">by Jane Doe | March 1, 2024</div>
+        <p>Discover the transformative power of books and how reading can impact your mental health, creativity,
+          and empathy.</p>
+      </article>
+
+      <article tabindex="0" role="button" aria-pressed="false" data-id="b2">
+        <h2>Top 10 Fantasy Books to Get Lost In</h2>
+        <div class="meta">by John Smith | February 15, 2024</div>
+        <p>Explore a curated list of enchanting fantasy novels perfect for escaping reality and igniting your
+          imagination.</p>
+      </article>
+
+      <article tabindex="0" role="button" aria-pressed="false" data-id="b3">
+        <h2>How to Start Your Own Book Club</h2>
+        <div class="meta">by Mary Johnson | February 2, 2024</div>
+        <p>Learn practical tips and tricks to create and maintain a thriving book club with friends and community
+          members.</p>
+      </article>
+
+      <article tabindex="0" role="button" aria-pressed="false" data-id="b4">
+        <h2>Interview with Bestseller Author James Clear</h2>
+        <div class="meta">by Sarah Wilson | January 28, 2024</div>
+        <p>James Clear shares insights on writing, habits, and the creative process behind his hit book Atomic Habits.</p>
+      </article>
+    </section>
+  </main>
+
+  <script>
+    'use strict';
+
+    // Responsive menu toggle
+    const menuToggleBtn = document.getElementById('menu-toggle');
+    const primaryMenu = document.getElementById('primary-menu');
+
+    menuToggleBtn.addEventListener('click', () => {
+      const expanded = menuToggleBtn.getAttribute('aria-expanded') === 'true';
+      menuToggleBtn.setAttribute('aria-expanded', !expanded);
+      if (expanded) {
+        primaryMenu.style.display = 'none';
+        primaryMenu.setAttribute('tabindex', '-1');
+      } else {
+        primaryMenu.style.display = 'flex';
+        primaryMenu.removeAttribute('tabindex');
+      }
+    });
+
+    // Close menu on focus out for better accessibility
+    primaryMenu.addEventListener('focusout', (e) => {
+      if (!primaryMenu.contains(e.relatedTarget) && window.innerWidth <= 768) {
+        menuToggleBtn.setAttribute('aria-expanded', 'false');
+        primaryMenu.style.display = 'none';
+      }
+    });
+
+    // Click or keyboard handler for blog posts to simulate navigation
+    const blogs = document.querySelectorAll('.blog-list article');
+    blogs.forEach(blog => {
+      blog.addEventListener('click', () => {
+        const title = blog.querySelector('h2').textContent;
+        alert(`You selected blog: ${title}`);
+        // In a real app, redirect to blog post detail page here
+      });
+      blog.addEventListener('keydown', e => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          blog.click();
+        }
+      });
+    });
+  </script>
+</body>
+
+</html>

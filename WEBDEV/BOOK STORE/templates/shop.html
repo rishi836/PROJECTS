@@ -1,0 +1,767 @@
+<!-- shop.html -->
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Book Store - Shop</title>
+
+  <!-- FontAwesome for icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" />
+  <!-- jQuery and jquery.qrcode -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.5.1/jquery.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery.qrcode/1.0/jquery.qrcode.min.js" defer></script>
+
+  <style>
+    /* Preserve original background animations and colors */
+    *, *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #1e8449 0%, #27ae60 25%, #16a085 50%, #27ae60 75%, #1e8449 100%);
+      background-size: 300% 300%;
+      animation: gradientShift 25s ease infinite;
+      color: #222;
+      line-height: 1.6;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      pointer-events: none;
+      background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" fill="none"><rect width="100" height="100" fill="white" /><circle cx="50" cy="50" r="50" fill="%2327ae60" fill-opacity="0.05" /></svg>');
+      opacity: 0.1;
+      z-index: 0;
+      mix-blend-mode: overlay;
+    }
+
+    @keyframes gradientShift {
+      0% {
+        background-position: 0% 50%;
+      }
+
+      50% {
+        background-position: 100% 50%;
+      }
+
+      100% {
+        background-position: 0% 50%;
+      }
+    }
+
+    main,
+    header,
+    nav.breadcrumb {
+      position: relative;
+      background: rgba(255 255 255 / 0.95);
+      border-radius: 12px;
+      box-shadow:
+        0 4px 14px rgba(39, 174, 96, 0.2),
+        0 1px 6px rgba(0, 0, 0, 0.08);
+      padding: 24px 32px;
+      max-width: 1200px;
+      margin-left: auto;
+      margin-right: auto;
+      z-index: 10;
+      transition: box-shadow 0.3s ease;
+    }
+
+    nav.breadcrumb {
+      margin-top: 48px;
+      margin-bottom: 24px;
+      font-weight: 500;
+      color: #555;
+      letter-spacing: 0.06em;
+      font-size: 1rem;
+    }
+
+    nav.breadcrumb ol {
+      display: flex;
+      gap: 12px;
+      padding: 0;
+      margin: 0;
+      list-style: none;
+    }
+
+    nav.breadcrumb ol li {
+      color: #555;
+      user-select: none;
+    }
+
+    nav.breadcrumb ol li[aria-current="page"] {
+      font-weight: 700;
+      color: #27ae60;
+    }
+
+    nav.breadcrumb ol li+li::before {
+      content: "›";
+      margin-right: 12px;
+      color: #AAA;
+      font-weight: 700;
+      user-select: none;
+    }
+
+    nav[role="navigation"] ul {
+      list-style: none;
+      display: flex;
+      gap: 28px;
+      margin: 0;
+      padding: 0;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+    }
+
+    nav[role="navigation"] a {
+      font-weight: 600;
+      padding: 12px 6px;
+      font-size: 1.05rem;
+      user-select: none;
+      position: relative;
+      transition: color 0.35s ease;
+      text-decoration: none;
+      border-radius: 6px;
+    }
+
+    nav[role="navigation"] a:hover,
+    nav[role="navigation"] a:focus {
+      text-decoration: none;
+      color: #1e8449;
+      background-color: #d8f3dc;
+      outline: none;
+    }
+
+    nav[role="navigation"] a[aria-current="page"] {
+      color: #1e8449;
+      font-weight: 800;
+      box-shadow: inset 0 -3px 0 #1e8449;
+    }
+
+    #menu-toggle {
+      display: none;
+      background: transparent;
+      border: 2px solid #27ae60;
+      border-radius: 6px;
+      padding: 4px 8px;
+      cursor: pointer;
+      font-size: 1.9rem;
+      color: #27ae60;
+      user-select: none;
+      transition: background-color 0.3s, color 0.3s;
+    }
+
+    #menu-toggle:hover,
+    #menu-toggle:focus {
+      background-color: #27ae60;
+      color: #fff;
+      outline: none;
+    }
+
+    @media (max-width: 768px) {
+      nav[role="navigation"] ul {
+        position: absolute;
+        top: 60px;
+        right: 0;
+        background: rgba(255 255 255 / 0.97);
+        flex-direction: column;
+        width: 220px;
+        border-radius: 0 0 14px 14px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+        display: none;
+        z-index: 999;
+      }
+
+      nav[role="navigation"] ul.active {
+        display: flex;
+        animation: slideDown 0.35s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+      }
+
+      @keyframes slideDown {
+        from {
+          transform: translateY(-18px);
+          opacity: 0;
+        }
+
+        to {
+          transform: translateY(0);
+          opacity: 1;
+        }
+      }
+
+      #menu-toggle {
+        display: block;
+      }
+    }
+
+    a {
+      color: #27ae60;
+      transition: color 0.3s ease;
+    }
+
+    a:hover,
+    a:focus {
+      color: #1e8449;
+      text-decoration: underline;
+      outline: none;
+    }
+
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background-color: #27ae60cc;
+      border-radius: 12px;
+      border: 2px solid transparent;
+      background-clip: content-box;
+      transition: background-color 0.3s ease;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background-color: #1e8449cc;
+    }
+
+    :focus-visible {
+      outline: 3px solid #27ae60;
+      outline-offset: 3px;
+      border-radius: 4px;
+    }
+
+    button:hover,
+    button:focus {
+      outline: none;
+      box-shadow: 0 0 12px rgba(39, 174, 96, 0.55);
+      background-color: #1e8449;
+      color: #fff;
+      transition: all 0.25s ease-in-out;
+    }
+
+    /* Horizontal book cards container */
+    .books-grid {
+      display: flex;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      gap: 24px;
+      padding-bottom: 20px;
+      scroll-behavior: smooth;
+    }
+
+    .books-grid::-webkit-scrollbar {
+      height: 8px;
+    }
+
+    .books-grid::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    .books-grid::-webkit-scrollbar-thumb {
+      background-color: #27ae60cc;
+      border-radius: 12px;
+    }
+
+    .book-card {
+      background: #fff;
+      border: 1.7px solid #27ae60;
+      border-radius: 12px;
+      box-shadow: 0 6px 18px rgba(39, 174, 96, 0.15);
+      padding: 16px;
+      cursor: pointer;
+      user-select: none;
+      display: flex;
+      flex-shrink: 0;
+      flex-direction: column;
+      width: 250px;
+      transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+      outline: none;
+      position: relative;
+    }
+
+    .book-card:hover,
+    .book-card:focus {
+      transform: translateY(-8px);
+      box-shadow: 0 14px 36px rgba(39, 174, 96, 0.3);
+      border-color: #1e8449;
+      z-index: 5;
+    }
+
+    .book-cover {
+      width: 100%;
+      height: 300px;
+      border-radius: 12px;
+      object-fit: cover;
+      margin-bottom: 12px;
+      background-color: #f0f7f1;
+      box-shadow: 0 6px 20px rgba(39, 174, 96, 0.12);
+      transition: box-shadow 0.35s ease;
+      cursor: pointer;
+    }
+
+    .book-cover:hover,
+    .book-cover:focus {
+      box-shadow: 0 10px 30px rgba(39, 174, 96, 0.3);
+      outline: none;
+    }
+
+    .book-title {
+      font-weight: 700;
+      font-size: 1.2rem;
+      color: #223322;
+      margin-bottom: 6px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: color 0.3s;
+      cursor: pointer;
+    }
+
+    .book-title:hover,
+    .book-title:focus {
+      color: #1e8449;
+      outline: none;
+    }
+
+    .book-author {
+      font-size: 0.9rem;
+      color: #555;
+      margin-bottom: 10px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .book-price {
+      font-weight: 700;
+      color: #27ae60;
+      font-size: 1.05rem;
+      margin-bottom: 12px;
+    }
+
+    .btn-pay {
+      background: linear-gradient(135deg, #27ae60, #1e8449);
+      border: none;
+      border-radius: 10px;
+      color: white;
+      font-weight: 700;
+      padding: 12px 0;
+      cursor: pointer;
+      transition: background 0.3s ease, box-shadow 0.3s ease;
+      font-size: 1.05rem;
+      box-shadow: 0 4px 20px rgba(39, 174, 96, 0.4);
+      letter-spacing: 0.04em;
+      width: 100%;
+      user-select: none;
+    }
+
+    .btn-pay:hover,
+    .btn-pay:focus {
+      background: linear-gradient(135deg, #1e8449, #27ae60);
+      box-shadow: 0 14px 32px rgba(39, 174, 96, 0.75);
+      outline: none;
+    }
+
+    .btn-add-cart {
+      margin-top: 6px;
+      background: #fff;
+      border: 2px solid #27ae60;
+      border-radius: 10px;
+      color: #27ae60;
+      font-weight: 700;
+      padding: 10px 0;
+      cursor: pointer;
+      font-size: 1rem;
+      user-select: none;
+      transition: background-color 0.3s ease, color 0.3s ease;
+      width: 100%;
+      box-shadow: inset 0 0 0 0 #1e8449;
+    }
+
+    .btn-add-cart:hover,
+    .btn-add-cart:focus {
+      background-color: #27ae60;
+      color: white;
+      outline: none;
+      box-shadow: inset 0 0 6px 2px #1e8449;
+    }
+
+    /* Modal styles - reuse as per previous */
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.65);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      z-index: 2000;
+      padding: 20px;
+      overflow-y: auto;
+    }
+
+    .modal.show {
+      display: flex;
+    }
+
+    .modal-content {
+      background: white;
+      border-radius: 16px;
+      width: 100%;
+      max-width: 520px;
+      padding: 32px 36px 48px 36px;
+      box-shadow:
+        0 12px 36px rgba(39, 174, 96, 0.35),
+        0 6px 12px rgba(0, 0, 0, 0.12);
+      position: relative;
+      text-align: center;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    .modal h2 {
+      margin-top: 0;
+      margin-bottom: 22px;
+      color: #27ae60;
+      font-size: 2rem;
+      font-weight: 900;
+      letter-spacing: 0.03em;
+    }
+
+    .modal p {
+      font-size: 1.1rem;
+      margin-bottom: 28px;
+      color: #444;
+      line-height: 1.5;
+    }
+
+    .modal .countdown {
+      font-size: 3rem;
+      font-weight: 900;
+      color: #1e8449;
+      margin-bottom: 36px;
+      letter-spacing: 0.15em;
+      font-family: "Consolas", monospace, monospace;
+      user-select: none;
+    }
+
+    .modal .button-close {
+      background: #eaeaea;
+      border-radius: 12px;
+      border: none;
+      padding: 14px 26px;
+      cursor: pointer;
+      font-weight: 700;
+      color: #555;
+      transition: background-color 0.3s ease, color 0.3s ease;
+      font-size: 1rem;
+      user-select: none;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.09);
+      margin-top: 12px;
+    }
+
+    .modal .button-close:hover,
+    .modal .button-close:focus {
+      background-color: #27ae60;
+      color: white;
+      outline: none;
+      box-shadow: 0 10px 20px rgba(39, 174, 96, 0.7);
+    }
+
+    #qrcode {
+      margin: 0 auto 32px auto;
+      width: 160px;
+      height: 160px;
+    }
+
+    .modal-pay-button {
+      margin-bottom: 12px;
+      background: linear-gradient(135deg, #27ae60, #1e8449);
+      box-shadow: 0 8px 28px rgba(39, 174, 96, 0.6);
+      border-radius: 10px;
+      border: none;
+      color: white;
+      font-weight: 800;
+      font-size: 1.15rem;
+      padding: 14px 0;
+      cursor: pointer;
+      width: 100%;
+      user-select: none;
+      transition: 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .modal-pay-button:hover,
+    .modal-pay-button:focus {
+      background: linear-gradient(135deg, #1e8449, #27ae60);
+      box-shadow: 0 16px 36px rgba(39, 174, 96, 0.85);
+      outline: none;
+    }
+
+    .sr-only {
+      position: absolute !important;
+      width: 1px !important;
+      height: 1px !important;
+      padding: 0 !important;
+      margin: -1px !important;
+      overflow: hidden !important;
+      clip: rect(0, 0, 0, 0) !important;
+      white-space: nowrap !important;
+      border: 0 !important;
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <div class="nav-container">
+      <a href="index.html" class="logo" aria-label="Book Point Home"><i class="fas fa-book-open"></i> Book Point</a>
+      <button id="menu-toggle" aria-expanded="false" aria-controls="primary-menu" aria-label="Toggle menu">
+        <i class="fas fa-bars" aria-hidden="true"></i>
+      </button>
+      <nav role="navigation" id="primary-navigation" aria-label="Primary Navigation">
+        <ul id="primary-menu" class="menu" tabindex="-1">
+          <li><a href="index.html">Home</a></li>
+          <li><a href="shop.html" aria-current="page">Shop</a></li>
+          <li><a href="arrivals.html">Arrivals</a></li>
+          <li><a href="blogs.html">Blogs</a></li>
+          <li><a href="cart.html" aria-label="Shopping Cart">Cart <i class="fas fa-shopping-cart"
+                aria-hidden="true"></i></a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <ol>
+      <li><a href="index.html">Home</a></li>
+      <li aria-current="page">Shop</li>
+    </ol>
+  </nav>
+
+  <main>
+    <h1>Shop Books</h1>
+    <div class="books-grid" aria-label="Books grid">
+      <!-- Book cards rendered by JS -->
+    </div>
+  </main>
+
+  <!-- Payment Modal -->
+  <div class="modal" id="payment-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" aria-describedby="modal-desc">
+    <div class="modal-content">
+      <h2 id="modal-title">Complete Your Payment</h2>
+      <p id="modal-desc">Please complete your payment within the time limit to confirm your purchase. Use any UPI
+        app to scan the QR code or click "Pay Now". The UPI ID is securely embedded and not displayed.</p>
+      <div id="qrcode" aria-label="UPI QR code"></div>
+      <div class="countdown" id="countdown-timer" aria-live="polite" aria-atomic="true">05:00</div>
+      <button class="modal-pay-button" id="modal-pay-btn" type="button" aria-label="Pay now button">Pay Now</button>
+      <button class="button-close" id="close-modal-btn" aria-label="Close payment modal">Cancel Payment</button>
+      <p class="sr-only" id="payment-info-message"></p>
+    </div>
+  </div>
+
+  <script>
+    'use strict';
+
+    document.addEventListener('DOMContentLoaded', () => {
+      // Responsive menu toggle
+      const menuToggleBtn = document.getElementById('menu-toggle');
+      const primaryMenu = document.getElementById('primary-menu');
+
+      menuToggleBtn.addEventListener('click', () => {
+        const expanded = menuToggleBtn.getAttribute('aria-expanded') === 'true';
+        menuToggleBtn.setAttribute('aria-expanded', !expanded);
+        if (expanded) {
+          primaryMenu.style.display = 'none';
+          primaryMenu.setAttribute('tabindex', '-1');
+        } else {
+          primaryMenu.style.display = 'flex';
+          primaryMenu.removeAttribute('tabindex');
+        }
+      });
+
+      primaryMenu.addEventListener('focusout', (e) => {
+        if (!primaryMenu.contains(e.relatedTarget) && window.innerWidth <= 768) {
+          menuToggleBtn.setAttribute('aria-expanded', 'false');
+          primaryMenu.style.display = 'none';
+        }
+      });
+
+      // Book data array
+      const bookData = [
+        { id: 1, title: "HTML5 programming", author: "WHATWG's Ian Hickson", price: 15.99, image: "image/book-1.png" },
+        { id: 2, title: "PHP Essentials", author: "Rasmus Lerdorf", price: 12.99, image: "image/book-2.png" },
+        { id: 3, title: "Go Language basics", author: "Rok Pike", price: 14.50, image: "image/book-3.png" },
+        { id: 4, title: "Java Programming Concepts", author: "James Gostling", price: 10.99, image: "image/book-4.png" },
+        { id: 5, title: "C# in Depth", author: "jon Skeet", price: 18.00, image: "image/book-5.png" },
+        { id: 6, title: "SQL Fundamentals", author: "Donald D. Chamberlin", price: 16.00, image: "image/book3.png" },
+        { id: 7, title: "Ruby Simplified", author: " Yukihiro Matsumoto", price: 20.00, image: "image/book5.png" },
+        { id: 8, title: "Swift for Developers", author: "Chris Lattner", price: 17.50, image: "image/book7.png" },
+        { id: 9, title: "Fortan Essentials", author: "john Backus", price: 15.99, image: "image/book-6.png" },
+        { id: 10, title: "Kotlin for Android", author: "jetBrains Team", price: 18.95, image: "image/book-8.png" },
+        { id: 11, title: "R programming Guide", author: "Ross Ihaka & Robert Gentleman", price: 19.92, image: "image/book-9.png" },
+        { id: 12, title: "C programming ", author: "Dennis Ritchie", price: 18.99, image: "image/f8523b9d-2d6ddcd6.png" },
+        { id: 13, title: "C++ in Action", author: "Bjarne Stroustrup", price: 19.67, image: "image/ChatGPT Image Jun 23, 2025, 09_09_14 PM.png" },
+
+      ];
+
+      const UPI_ID = "8265092841@ibl";
+
+      const booksGrid = document.querySelector('.books-grid');
+      const paymentModal = document.getElementById('payment-modal');
+      const closeModalBtn = document.getElementById('close-modal-btn');
+      const countdownDisplay = document.getElementById('countdown-timer');
+      const modalPayBtn = document.getElementById('modal-pay-btn');
+      const qrcodeContainer = $('#qrcode');
+      const paymentInfoMessage = document.getElementById('payment-info-message');
+
+      let countdownInterval = null;
+      let countdownDuration = 300; // 5 minutes
+      let currentSelectedBook = null;
+
+      function formatPrice(num) {
+        return '$' + num.toFixed(2);
+      }
+
+      function renderBooks() {
+        booksGrid.innerHTML = "";
+        bookData.forEach(book => {
+          const bookCard = document.createElement('div');
+          bookCard.className = "book-card";
+          bookCard.setAttribute('tabindex', '0');
+          bookCard.setAttribute('role', 'group');
+          bookCard.setAttribute('aria-label', `Book: ${book.title} by ${book.author} priced at ${formatPrice(book.price)}`);
+
+          bookCard.innerHTML = `
+              <img class="book-cover" src="${book.image}" alt="${book.title} book cover" loading="lazy" />
+              <div class="book-title" title="${book.title}">${book.title}</div>
+              <div class="book-author" title="${book.author}">${book.author}</div>
+              <div class="book-price">${formatPrice(book.price)}</div>
+              <button class="btn-pay" type="button" aria-label="Buy ${book.title} for ${formatPrice(book.price)}">Buy Now</button>
+              <button class="btn-add-cart" type="button" aria-label="Add ${book.title} to cart">Add to Cart</button>
+            `;
+
+          const buyBtn = bookCard.querySelector('.btn-pay');
+          buyBtn.addEventListener('click', () => openPaymentModal(book));
+
+          const addCartBtn = bookCard.querySelector('.btn-add-cart');
+          addCartBtn.addEventListener('click', () => addToCart(book));
+
+          bookCard.addEventListener('keydown', e => {
+            if ((e.key === 'Enter' || e.key === ' ') && !e.target.classList.contains('btn-pay') && !e.target.classList.contains('btn-add-cart')) {
+              e.preventDefault();
+              buyBtn.focus();
+            }
+          });
+
+          booksGrid.appendChild(bookCard);
+        });
+      }
+
+      // UPI payment URI creation
+      function createUPIUrl(amount, note, payeeName = "Book Point") {
+        const pa = encodeURIComponent(UPI_ID);
+        const pn = encodeURIComponent(payeeName);
+        const tn = encodeURIComponent(note);
+        const am = amount.toFixed(2);
+        const cu = 'INR';
+        return `upi://pay?pa=${pa}&pn=${pn}&tn=${tn}&am=${am}&cu=${cu}`;
+      }
+
+      function generateQRCode(upilink) {
+        qrcodeContainer.empty();
+        qrcodeContainer.qrcode({
+          text: upilink,
+          width: 160,
+          height: 160,
+          correctLevel: 0 // Low error correction
+        });
+      }
+
+      function updateCountdownDisplay() {
+        const minutes = Math.floor(countdownDuration / 60);
+        const seconds = countdownDuration % 60;
+        countdownDisplay.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+      }
+
+      function openPaymentModal(book) {
+        currentSelectedBook = book;
+        countdownDuration = 300;
+        updateCountdownDisplay();
+
+        paymentModal.classList.add('show');
+        modalPayBtn.disabled = false;
+        modalPayBtn.textContent = `Pay ${formatPrice(book.price)} via UPI`;
+
+        const upiLink = createUPIUrl(book.price, `Payment for book: ${book.title}`);
+        generateQRCode(upiLink);
+        paymentInfoMessage.textContent = `Payment for "${book.title}", amount ${formatPrice(book.price)}.`;
+
+        if (countdownInterval) clearInterval(countdownInterval);
+
+        countdownInterval = setInterval(() => {
+          countdownDuration--;
+          if (countdownDuration <= 0) {
+            clearInterval(countdownInterval);
+            alert("Payment time expired. Please try again.");
+            closePaymentModal();
+            return;
+          }
+          updateCountdownDisplay();
+        }, 1000);
+      }
+
+      function closePaymentModal() {
+        paymentModal.classList.remove('show');
+        if (countdownInterval) clearInterval(countdownInterval);
+        currentSelectedBook = null;
+        qrcodeContainer.empty();
+        countdownDisplay.textContent = "05:00";
+        paymentInfoMessage.textContent = "";
+      }
+
+      closeModalBtn.addEventListener('click', () => {
+        if (confirm("Cancel the payment process?")) closePaymentModal();
+      });
+
+      modalPayBtn.addEventListener('click', () => {
+        if (!currentSelectedBook) return;
+        const upiLink = createUPIUrl(currentSelectedBook.price, `Payment for book: ${currentSelectedBook.title}`);
+        window.location.href = upiLink;
+        alert("Your UPI payment app should open now. Please complete the payment within the countdown time.");
+      });
+
+      // Add to cart functionality using localStorage
+      function addToCart(book) {
+        let cart = JSON.parse(localStorage.getItem('bookstore_cart')) || [];
+        // Check if book already in cart
+        const index = cart.findIndex(item => item.id === book.id);
+        if (index !== -1) {
+          // Increment quantity
+          cart[index].quantity += 1;
+        } else {
+          // Add new book to cart
+          cart.push({ id: book.id, title: book.title, author: book.author, price: book.price, image: book.image, quantity: 1 });
+        }
+        localStorage.setItem('bookstore_cart', JSON.stringify(cart));
+        alert(`"${book.title}" has been added to your cart.`);
+      }
+
+      renderBooks();
+    });
+  </script>
+</body>
+</html>

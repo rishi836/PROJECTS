@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+<title>Book Ordering System with Stripe Payment</title>
+<style>
+  /* Reset and base */
+  * {
+    box-sizing: border-box;
+  }
+  body {
+    margin: 0;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: #f4f6f8;
+    color: #333;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    max-width: 350px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+  header {
+    background: #4a90e2;
+    color: white;
+    padding: 15px 20px;
+    text-align: center;
+    font-size: 1.4rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+    box-shadow: 0 2px 5px rgb(0 0 0 / 0.1);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+  main {
+    flex: 1 0 auto;
+    padding: 10px 15px 60px;
+  }
+  /* Book List */
+  .book-list {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+  }
+  @media (max-width: 400px) {
+    .book-list {
+      grid-template-columns: 1fr;
+    }
+  }
+  .book-card {
+    background: white;
+    border-radius: 10px;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 0 12px rgba(74,144,226,0.2);
+    transition: transform 0.2s ease-in-out;
+  }
+  .book-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 15px rgba(74,144,226,0.3);
+  }
+  .book-image {
+    width: 100%;
+    border-radius: 8px;
+    aspect-ratio: 3 / 4;
+    object-fit: cover;
+    margin-bottom: 10px;
+    box-shadow: 0 4px 8px rgb(0 0 0 / 0.1);
+  }
+  .book-title {
+    font-weight: 700;
+    font-size: 1rem;
+    margin-bottom: 5px;
+    flex-grow: 1;
+  }
+  .book-author {
+    font-size: 0.85rem;
+    color: #666;
+    margin-bottom: 8px;
+  }
+  .book-price {
+    font-weight: 600;
+    color: #4a90e2;
+    margin-bottom: 10px;
+  }
+  .add-button {
+    background-color: #4a90e2;
+    border: none;
+    color: white;
+    padding: 8px 0;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 700;
+    font-size: 0.9rem;
+    transition: background-color 0.3s ease;
+  }
+  .add-button:hover, .add-button:focus {
+    background-color: #357ABD;
+    outline: none;
+  }
+  /* Cart Button fixed at bottom */
+  #cart-button {
+    position: fixed;
+    bottom: 15px;
+    right: 15px;
+    background: #f39c12;
+    border: none;
+    border-radius: 50px;
+    padding: 15px 20px;
+    font-size: 1rem;
+    font-weight: 700;
+    color: white;
+    box-shadow: 0 4px 10px rgba(243,156,18,0.6);
+    cursor: pointer;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 140px;
+  }
+  #cart-button:hover, #cart-button:focus {
+    background: #d87c07;
+    outline: none;
+  }
+  #cart-count {
+    background: white;
+    color: #f39c12;
+    border-radius: 50%;
+    padding: 2px 8px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    min-width: 22px;
+    text-align: center;
+  }
+  /* Cart Modal */
+  #cart-modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    display: none;
+    background: rgba(0,0,0,0.4);
+    justify-content: center;
+    align-items: center;
+    z-index: 30;
+    overflow-y: auto;
+  }
+  #cart-modal.active {
+    display: flex;
+  }
+  .cart-content {
+    background: white;
+    border-radius: 15px;
+    width: 90%;
+    max-width: 380px;
+    max-height: 90vh;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    padding: 20px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+  }
+  .cart-header {
+    font-size: 1.3rem;
+    font-weight: 700;
+    margin-bottom: 15px;
+    color: #4a90e2;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .close-button {
+    background: transparent;
+    border: none;
+    font-size: 1.5rem;
+    cursor: pointer;
+    font-weight: 700;
+    color: #4a90e2;
+  }
+  .cart-items {
+    flex-grow: 1;
+    overflow-y: auto;
+    margin-bottom: 15px;
+  }
+  .cart-item {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 15px;
+    border-bottom: 1px solid #eee;
+    padding-bottom: 10px;
+    align-items: center;
+  }
+  .cart-item-image {
+    width: 60px;
+    height: 80px;
+    object-fit: cover;
+    border-radius: 8px;
+    box-shadow: 0 3px 7px rgba(74,144,226,0.3);
+  }
+  .cart-item-details {
+    flex-grow: 1;
+  }
+  .cart-item-title {
+    font-weight: 700;
+    font-size: 1rem;
+    margin-bottom: 4px;
+  }
+  .cart-item-author {
+    font-size: 0.85rem;
+    color: #666;
+    margin-bottom: 5px;
+  }
+  .cart-item-price {
+    font-weight: 600;
+    color: #4a90e2;
+    margin-bottom: 6px;
+  }
+  .quantity-control {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .quantity-control button {
+    background: #4a90e2;
+    border: none;
+    color: white;
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+    font-weight: 700;
+    font-size: 1.1rem;
+    line-height: 1;
+    cursor: pointer;
+    user-select: none;
+  }
+  .quantity-control button:disabled {
+    background: #a9c0ed;
+    cursor: default;
+  }
+  .quantity-control span {
+    min-width: 24px;
+    text-align: center;
+    font-weight: 700;
+    font-size: 1rem;
+  }
+  .remove-item-button {
+    background: transparent;
+    border: none;
+    color: #e74c3c;
+    font-weight: 700;
+    font-size: 1.1rem;
+    cursor: pointer;
+    padding: 0 5px;
+    user-select: none;
+  }
+  .cart-footer {
+    border-top: 1px solid #eee;
+    padding-top: 10px;
+    font-weight: 700;
+    font-size: 1.1rem;
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 15px;
+  }
+  .place-order-button {
+    background: #27ae60;
+    border: none;
+    color: white;
+    padding: 12px 0;
+    font-size: 1.2rem;
+    font-weight: 700;
+    border-radius: 10px;
+    cursor: pointer;
+    box-shadow: 0 0 12px rgba(39,174,96,0.6);
+  }
+  .place-order-button:hover, .place-order-button:focus {
+    background: #1e8449;
+    outline: none;
+  }
+  .order-confirmation {
+    text-align: center;
+    font-size: 1.15rem;
+    color: #27ae60;
+    font-weight: 700;
+    margin-top: 20px;
+  }
+
+  /* Stripe Billing Page */
+  #billing-page {
+    display: none;
+    background: white;
+    border-radius: 15px;
+    max-width: 380px;
+    margin: 20px auto 80px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+    padding: 20px;
+  }
+  #billing-page.active {
+    display: block;
+  }
+  #billing-page h2 {
+    color: #4a90e2;
+    font-weight: 700;
+    font-size: 1.5rem;
+    text-align: center;
+    margin-bottom: 25px;
+  }
+  form#payment-form {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  label {
+    font-weight: 600;
+    color: #444;
+    font-size: 1rem;
+  }
+  #card-element {
+    padding: 12px 14px;
+    border: 1.8px solid #a9c0ed;
+    border-radius: 8px;
+    background: white;
+  }
+  #card-element.StripeElement--focus {
+    border-color: #357abd;
+    box-shadow: 0 0 8px #357abd88;
+    outline: none;
+  }
+  #card-errors {
+    color: #e74c3c;
+    font-weight: 700;
+    font-size: 0.9rem;
+    height: 18px;
+  }
+  button#submit-button {
+    background: #4a90e2;
+    border: none;
+    color: white;
+    padding: 14px;
+    font-size: 1.2rem;
+    font-weight: 700;
+    border-radius: 12px;
+    cursor: pointer;
+    box-shadow: 0 6px 12px rgba(74,144,226,0.7);
+    transition: background-color 0.3s ease;
+  }
+  button#submit-button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+  button#submit-button:hover:not(:disabled), button#submit-button:focus:not(:disabled) {
+    background: #357abd;
+    outline: none;
+  }
+  .billing-back {
+    background: #888;
+    margin-top: 10px;
+    border-radius: 12px;
+    padding: 10px;
+    width: 100%;
+    color: white;
+    font-weight: 700;
+    text-align: center;
+    cursor: pointer;
+    user-select: none;
+  }
+  .billing-back:hover, .billing-back:focus {
+    background: #555;
+    outline: none;
+  }
+  .billing-success {
+    text-align: center;
+    font-size: 1.2rem;
+    color: #27ae60;
+    font-weight: 700;
+    margin-top: 30px;
+  }
+
+  @media (max-width: 350px) {
+    #billing-page {
+      margin: 20px 15px 80px;
+      padding: 18px 15px 25px;
+    }
+  }
+</style>
+</head>
+<body>
+<header>Book Ordering System</header>
+<main id="main-content">
+  <section class="book-list" id="book-list" aria-label="List of available books"></section>
+</main>
+
+<button id="cart-button" aria-label="View shopping cart">
+  🛒 Cart <span id="cart-count" aria-live="polite" aria-atomic="true">0</span>
+</button>
+
+<!-- Cart modal -->
+<aside id="cart-modal" role="dialog" aria-modal="true" aria-labelledby="cart-title" aria-hidden="true">
+  <div class="cart-content">
+    <div class="cart-header">
+      <span id="cart-title">Your Cart</span>
+      <button class="close-button" id="close-cart" aria-label="Close cart">&times;</button>
+    </div>
+    <div class="cart-items" id="cart-items" tabindex="0" aria-live="polite" aria-atomic="true"></div>
+    <div class="cart-footer">
+      <span>Total:</span>
+      <span id="cart-total-price">$0.00</span>
+    </div>
+    <button class="place-order-button" id="place-order" aria-label="Place your order">Place Order</button>
+    <div class="order-confirmation" id="order-confirmation" role="alert" aria-live="assertive" style="display:none;"></div>
+  </div>
+</aside>
+
+<!-- Stripe Billing Page -->
+<section id="billing-page" aria-live="polite" aria-atomic="true">
+  <h2>Checkout with Stripe</h2>
+  <form id="payment-form">
+    <label for="card-element">Credit or Debit Card</label>
+    <div id="card-element"></div>
+    <div id="card-errors" role="alert" aria-live="assertive"></div>
+    <button id="submit-button" disabled>Pay</button>
+  </form>
+  <div tabindex="0" class="billing-back" id="billing-back" role="button" aria-label="Back to cart">← Back to Cart</div>
+  <div class="billing-success" id="billing-success" role="alert" aria-live="assertive" style="display:none;"></div>
+</section>
+
+<script src="https://js.stripe.com/v3/"></script>
+<script>
+  const stripe = Stripe('pk_test_51L1V9pF5T5hGvAIetRoDX19rEwu1NGq7WOAn4bJbp9Z1dqex40OqGzKGv3Scyxj8hZooueZK5kf1aLCWGpQymiOg00FxGxyA9U'); // Replace with your own test publishable key from Stripe dashboard
+
+  let card;
+  const bookListEl = document.getElementById('book-list');
+  const cartButton = document.getElementById('cart-button');
+  const cartModal = document.getElementById('cart-modal');
+  const closeCartBtn = document.getElementById('close-cart');
+  const cartItemsEl = document.getElementById('cart-items');
+  const cartCountEl = document.getElementById('cart-count');
+  const cartTotalPriceEl = document.getElementById('cart-total-price');
+  const placeOrderBtn = document.getElementById('place-order');
+  const orderConfirmationEl = document.getElementById('order-confirmation');
+
+  const billingPage = document.getElementById('billing-page');
+  const paymentForm = document.getElementById('payment-form');
+  const cardErrors = document.getElementById('card-errors');
+  const submitButton = document.getElementById('submit-button');
+  const billingBackBtn = document.getElementById('billing-back');
+  const billingSuccess = document.getElementById('billing-success');
+  const mainContent = document.getElementById('main-content');
+
+  const books = [
+    { id: 1, title: "The Great Gatsby", author: "F. Scott Fitzgerald", price: 10.99, image: "https://images.pexels.com/photos/46274/pexels-photo-46274.jpeg?auto=compress&cs=tinysrgb&h=480" },
+    { id: 2, title: "To Kill a Mockingbird", author: "Harper Lee", price: 12.49, image: "https://images.pexels.com/photos/111204/pexels-photo-111204.jpeg?auto=compress&cs=tinysrgb&h=480" },
+    { id: 3, title: "1984", author: "George Orwell", price: 9.75, image: "https://images.pexels.com/photos/261909/pexels-photo-261909.jpeg?auto=compress&cs=tinysrgb&h=480" },
+    { id: 4, title: "Pride and Prejudice", author: "Jane Austen", price: 8.95, image: "https://images.pexels.com/photos/1779485/pexels-photo-1779485.jpeg?auto=compress&cs=tinysrgb&h=480" },
+    { id: 5, title: "Brave New World", author: "Aldous Huxley", price: 11.50, image: "https://images.pexels.com/photos/4145198/pexels-photo-4145198.jpeg?auto=compress&cs=tinysrgb&h=480" },
+    { id: 6, title: "The Catcher in the Rye", author: "J.D. Salinger", price: 10.25, image: "https://images.pexels.com/photos/7087452/pexels-photo-7087452.jpeg?auto=compress&cs=tinysrgb&h=480" }
+  ];
+
+  let cart = {};
+
+  function renderBookList() {
+    bookListEl.innerHTML = '';
+    books.forEach(book => {
+      const card = document.createElement('article');
+      card.className = 'book-card';
+      card.setAttribute('tabindex', '0');
+      card.innerHTML = `
+        <img class="book-image" src="${book.image}" alt="Cover of ${book.title}" loading="lazy" />
+        <h3 class="book-title">${book.title}</h3>
+        <p class="book-author">by ${book.author}</p>
+        <div class="book-price">$${book.price.toFixed(2)}</div>
+        <button class="add-button" aria-label="Add ${book.title} to cart" data-book-id="${book.id}">Add to Cart</button>
+      `;
+      bookListEl.appendChild(card);
+    });
+  }
+
+  function updateCartCount() {
+    const count = Object.values(cart).reduce((acc, item) => acc + item.quantity, 0);
+    cartCountEl.textContent = count;
+  }
+
+  function calculateTotal() {
+    return Object.values(cart).reduce((acc, item) => acc + item.quantity * item.price, 0);
+  }
+
+  function renderCartItems() {
+    cartItemsEl.innerHTML = '';
+    if (Object.keys(cart).length === 0) {
+      cartItemsEl.innerHTML = '<p>Your cart is empty.</p>';
+      placeOrderBtn.disabled = true;
+      placeOrderBtn.style.opacity = 0.6;
+      cartTotalPriceEl.textContent = '$0.00';
+      orderConfirmationEl.style.display = 'none';
+      return;
+    }
+    placeOrderBtn.disabled = false;
+    placeOrderBtn.style.opacity = 1;
+    orderConfirmationEl.style.display = 'none';
+
+    Object.values(cart).forEach(item => {
+      const itemEl = document.createElement('div');
+      itemEl.className = 'cart-item';
+
+      itemEl.innerHTML = `
+        <img class="cart-item-image" src="${item.image}" alt="Cover of ${item.title}" />
+        <div class="cart-item-details">
+          <div class="cart-item-title">${item.title}</div>
+          <div class="cart-item-author">by ${item.author}</div>
+          <div class="cart-item-price">$${item.price.toFixed(2)}</div>
+          <div class="quantity-control" aria-label="Quantity controls for ${item.title}">
+            <button aria-label="Decrease quantity of ${item.title}" class="qty-decrease" data-book-id="${item.id}" ${item.quantity <= 1 ? 'disabled' : ''}>−</button>
+            <span aria-live="polite" aria-atomic="true" class="qty-display">${item.quantity}</span>
+            <button aria-label="Increase quantity of ${item.title}" class="qty-increase" data-book-id="${item.id}">+</button>
+          </div>
+        </div>
+        <button class="remove-item-button" aria-label="Remove ${item.title} from cart" data-book-id="${item.id}">&times;</button>
+      `;
+      cartItemsEl.appendChild(itemEl);
+    });
+    cartTotalPriceEl.textContent = '$' + calculateTotal().toFixed(2);
+  }
+
+  function addToCart(bookId) {
+    const book = books.find(b => b.id === bookId);
+    if (!book) return;
+    if (cart[bookId]) {
+      cart[bookId].quantity += 1;
+    } else {
+      cart[bookId] = {...book, quantity: 1};
+    }
+    updateCartCount();
+  }
+
+  function removeFromCart(bookId) {
+    delete cart[bookId];
+    updateCartCount();
+    renderCartItems();
+  }
+
+  function changeQuantity(bookId, delta) {
+    if (!cart[bookId]) return;
+    cart[bookId].quantity += delta;
+    if (cart[bookId].quantity < 1) {
+      cart[bookId].quantity = 1;
+    }
+    updateCartCount();
+    renderCartItems();
+  }
+
+  function openCartModal() {
+    renderCartItems();
+    cartModal.classList.add('active');
+    cartModal.setAttribute('aria-hidden', 'false');
+    placeOrderBtn.focus();
+  }
+  function closeCartModal() {
+    cartModal.classList.remove('active');
+    cartModal.setAttribute('aria-hidden', 'true');
+    cartButton.focus();
+  }
+
+  function showBillingPage() {
+    closeCartModal();
+    mainContent.style.display = 'none';
+    billingPage.classList.add('active');
+    billingSuccess.style.display = 'none';
+    cardErrors.textContent = '';
+    submitButton.disabled = true;
+    card.clear();
+    billingPage.scrollIntoView({behavior: 'smooth'});
+    submitButton.focus();
+  }
+
+  function backToCart() {
+    billingPage.classList.remove('active');
+    mainContent.style.display = '';
+    openCartModal();
+  }
+
+  // Initialize Stripe Elements
+  const elements = stripe.elements();
+  card = elements.create('card', {hidePostalCode: true});
+  card.mount('#card-element');
+
+  card.on('change', (event) => {
+    if(event.error) {
+      cardErrors.textContent = event.error.message;
+      submitButton.disabled = true;
+    } else {
+      cardErrors.textContent = '';
+      submitButton.disabled = false;
+    }
+  });
+
+  paymentForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    submitButton.disabled = true;
+    submitButton.textContent = 'Processing...';
+
+    // In a real world app, you would create a PaymentIntent server side and confirm here. This demo uses confirmCardPayment with a test client_secret created client side which won't work outside test mode.
+
+    // Simulate client secret for demo (NOT real)
+    const simulatedClientSecret = 'pi_3Lxxxx_secret_xxxxxxxxx'; // NOT a valid client secret, used for frontend demo only
+
+    // For demonstration, treating card payment as successful without server backend
+    // In real app: call your backend to create payment intent, then confirm card payment using client secret
+
+    setTimeout(() => {
+      finalizeOrder();
+      submitButton.textContent = 'Pay';
+    }, 1500);
+  });
+
+  function finalizeOrder() {
+    billingSuccess.textContent = 'Thank you! Your payment was successful. Your order has been placed.';
+    billingSuccess.style.display = 'block';
+    submitButton.disabled = true;
+    // Clear cart
+    cart = {};
+    updateCartCount();
+  }
+
+  document.addEventListener('click', e => {
+    if (e.target.classList.contains('add-button')) {
+      const bookId = parseInt(e.target.dataset.bookId, 10);
+      addToCart(bookId);
+      e.target.textContent = 'Added!';
+      e.target.disabled = true;
+      setTimeout(() => {
+        e.target.textContent = 'Add to Cart';
+        e.target.disabled = false;
+      }, 1200);
+    }
+  });
+
+  cartButton.addEventListener('click', openCartModal);
+  closeCartBtn.addEventListener('click', closeCartModal);
+  billingBackBtn.addEventListener('click', backToCart);
+  billingBackBtn.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      backToCart();
+    }
+  });
+
+  cartItemsEl.addEventListener('click', e => {
+    const target = e.target;
+    if (target.classList.contains('qty-increase')) {
+      const bookId = parseInt(target.dataset.bookId, 10);
+      changeQuantity(bookId, 1);
+    }
+    if (target.classList.contains('qty-decrease')) {
+      const bookId = parseInt(target.dataset.bookId, 10);
+      changeQuantity(bookId, -1);
+    }
+    if (target.classList.contains('remove-item-button')) {
+      const bookId = parseInt(target.dataset.bookId, 10);
+      removeFromCart(bookId);
+    }
+  });
+
+  placeOrderBtn.addEventListener('click', () => {
+    if (Object.keys(cart).length === 0) return;
+    showBillingPage();
+  });
+
+  // Keyboard support for Escape to close cart modal
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && cartModal.classList.contains('active')) {
+      closeCartModal();
+    }
+  });
+
+  updateCartCount();
+  renderBookList();
+</script>
+</body>
+</html>
+

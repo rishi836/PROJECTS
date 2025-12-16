@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project-private xmlns="http://www.netbeans.org/ns/project-private/1">
+    <editor-bookmarks xmlns="http://www.netbeans.org/ns/editor-bookmarks/2" lastBookmarkId="0"/>
+    <open-files xmlns="http://www.netbeans.org/ns/projectui-open-files/2">
+        <group>
+            <file>file:/C:/Users/barak/Desktop/my_project/web/admin/allProduct.jsp</file>
+            <file>file:/C:/Users/barak/Desktop/my_project/src/java/com/user/servlet/LoginServlet.java</file>
+            <file>file:/C:/Users/barak/Desktop/my_project/src/java/com/DAO/CartDAOImpl.java</file>
+            <file>file:/C:/Users/barak/Desktop/my_project/src/java/com/entity/ProductDtls.java</file>
+            <file>file:/C:/Users/barak/Desktop/my_project/web/order.jsp</file>
+            <file>file:/C:/Users/barak/Desktop/my_project/web/admin/orders.jsp</file>
+            <file>file:/C:/Users/barak/Desktop/my_project/src/java/com/DAO/ProdDAOImpl.java</file>
+            <file>file:/C:/Users/barak/Desktop/my_project/web/cart.jsp</file>
+            <file>file:/C:/Users/barak/Desktop/my_project/src/java/com/user/servlet/RegisterServlet.java</file>
+            <file>file:/C:/Users/barak/Desktop/my_project/src/java/com/DAO/OrderDAO.java</file>
+            <file>file:/C:/Users/barak/Desktop/my_project/src/java/com/DB/DBConnect.java</file>
+            <file>file:/C:/Users/barak/Desktop/my_project/src/java/com/DAO/UserDAOImpl.java</file>
+            <file>file:/C:/Users/barak/Desktop/my_project/web/search.jsp</file>
+            <file>file:/C:/Users/barak/Desktop/my_project/web/register.jsp</file>
+            <file>file:/C:/Users/barak/Desktop/my_project/src/java/com/admin/servlet/BillServlet.java</file>
+            <file>file:/C:/Users/barak/Desktop/my_project/web/login.jsp</file>
+            <file>file:/C:/Users/barak/Desktop/my_project/src/java/com/entity/Order.java</file>
+            <file>file:/C:/Users/barak/Desktop/my_project/src/java/com/admin/servlet/ProdAdd.java</file>
+            <file>file:/C:/Users/barak/Desktop/my_project/src/java/com/user/servlet/OrderServlet.java</file>
+            <file>file:/C:/Users/barak/Desktop/my_project/src/java/com/DAO/OrderDAOImpl.java</file>
+            <file>file:/C:/Users/barak/Desktop/my_project/web/index.jsp</file>
+        </group>
+    </open-files>
+</project-private>

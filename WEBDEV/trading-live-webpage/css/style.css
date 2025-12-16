@@ -1,0 +1,22 @@
+body {
+    font-family: Arial, sans-serif;
+    background: #111;
+    color: #eee;
+    margin: 0;
+    display: grid;
+    grid-template-areas: 
+      "assets chart"
+      "orders chart"
+      "history portfolio";
+    grid-template-columns: 1fr 2fr;
+    grid-gap: 1rem;
+    padding: 1rem;
+  }
+  
+  #asset-list { grid-area: assets; }
+  #price-chart { grid-area: chart; height: 300px; background: #222; }
+  #order-panel { grid-area: orders; }
+  #order-book { grid-area: orders; }
+  #trade-history { grid-area: history; }
+  #portfolio { grid-area: portfolio; }
+  

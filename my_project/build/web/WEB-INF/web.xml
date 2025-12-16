@@ -1,0 +1,46 @@
+<web-app xmlns="http://java.sun.com/xml/ns/javaee" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://java.sun.com/xml/ns/javaee http://java.sun.com/xml/ns/javaee/web-app_4_0.xsd"
+         version="4.0">
+   
+<!--    <servlet>
+        <servlet-name>LoginServlet</servlet-name>
+        <servlet-class>LoginServlet</servlet-class>
+    </servlet>
+    
+    <servlet-mapping>
+        <servlet-name>LoginServlet</servlet-name>
+        <url-pattern>/LoginServlet</url-pattern>
+    </servlet-mapping>
+
+     <servlet>
+        <servlet-name>RegisterServlet</servlet-name>
+        <servlet-class>RegisterServlet</servlet-class>
+    </servlet>
+    
+    <servlet-mapping>
+        <servlet-name>RegisterServlet</servlet-name>
+        <url-pattern>/register</url-pattern>
+    </servlet-mapping>-->
+    <servlet>
+        <servlet-name>ProductsAdd</servlet-name>
+        <servlet-class>ProductAdd</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>ProductsAdd</servlet-name>
+        <url-pattern>/ProductsAdd</url-pattern>
+    </servlet-mapping>
+    
+    <servlet>
+    <servlet-name>GenerateInvoicePDFServlet</servlet-name>
+    <servlet-class>com.yourpackage.GenerateInvoicePDFServlet</servlet-class>
+</servlet>
+
+<servlet-mapping>
+    <servlet-name>GenerateInvoicePDFServlet</servlet-name>
+    <url-pattern>/generateInvoicePDF</url-pattern>
+</servlet-mapping>
+
+   
+
+        
+</web-app>
